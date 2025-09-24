@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tamil Learning App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;700&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', 'Noto Sans Tamil', sans-serif;
+            background-color: #f0f4f8;
+            color: #1a202c;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #e0f2fe, #f0e6ff);
+        }
+        .container {
+            max-width: 1200px;
+        }
+        .letter-card, .selector-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            text-align: center;
+            position: relative;
+        }
+        .letter-card:hover, .selector-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+        }
+        .tamil-letter {
+            font-family: 'Noto Sans Tamil', sans-serif;
+            font-weight: 700;
+        }
+        .pronunciation-box {
+            background-color: #e2e8f0;
+            border-radius: 8px;
+            border: 2px solid #cbd5e1;
+            padding: 1rem;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+        }
+        .selector-card.selected {
+            background-color: #4f46e5;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .symbol-card {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: #c7d2fe;
+            color: #4338ca;
+            font-weight: bold;
+            font-size: 2rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out;
+        }
+        /* Responsive quiz layout */
+        .responsive-quiz-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        @media (min-width: 640px) {
+            .responsive-quiz-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 768px) {
+            .responsive-quiz-grid {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="container mx-auto">
+        <header class="text-center my-8">
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-indigo-700">Learn Tamil Basics</h1>
+            <p class="mt-2 text-base sm:text-lg text-gray-600">Click on a letter for pronunciation.</p>
+        </header>
+
+        <main id="main-content">
+            <section class="mb-12">
+                <h2 class="text-xl sm:text-2xl md:text-3xl font-semibold mb-6 text-indigo-600">Tamil Vowels (உயிர் எழுத்துக்கள்)</h2>
+                <div id="vowel-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                    <!-- Vowels will be dynamically generated here -->
+                </div>
+            </section>
+
+            <section class="mb-12">
+                <h2 class="text-xl sm:text-2xl md:text-3xl font-semibold mb-6 text-indigo-600">Tamil Consonants (மெய் எழுத்துக்கள்)</h2>
+                <div id="consonant-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
+                    <!-- Consonants will be dynamically generated here -->
+                </div>
+            </section>
+            
+            <section class="mb-12">
+                <h2 class="text-xl sm:text-2xl md:text-3xl font-semibold mb-6 text-indigo-600">Compound Letters (உயிர்மெய் எழுத்துக்கள்)</h2>
+                <p class="mt-2 text-base sm:text-lg text-gray-600">Select one consonant and one vowel to see the compound letter.</p>
+                
+                <div class="flex flex-col md:flex-row md:space-x-8 mt-4">
+                    <div class="w-full md:w-1/2 mb-6 md:mb-0">
+                        <h3 class="text-lg sm:text-xl font-semibold mb-4">Consonants</h3>
+                        <div id="compound-consonant-selector" class="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                            <!-- Consonant selectors for compound letters -->
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <h3 class="text-lg sm:text-xl font-semibold mb-4">Vowels</h3>
+                        <div id="compound-vowel-selector" class="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                            <!-- Vowel selectors for compound letters -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="compound-result-container" class="mt-12 flex justify-center">
+                    <div id="compound-answer-grid" class="flex items-center justify-center space-x-4">
+                        <!-- Compound letter equation will be dynamically generated here -->
+                    </div>
+                </div>
+            </section>
+
+            <section id="pronunciation-section" class="hidden">
+                <div class="pronunciation-box">
+                    <div class="mb-2">
+                        <span class="text-xl sm:text-2xl md:text-3xl tamil-letter" id="tamil-display"></span>
+                    </div>
+                    <div>
+                        <span class="text-sm sm:text-base font-medium text-gray-800">Pronunciation:</span>
+                        <span class="text-lg sm:text-xl text-gray-600 font-bold" id="pronunciation-display"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="mt-12 text-center">
+                <button id="check-knowledge-btn" class="inline-block bg-indigo-600 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-105">
+                    Check your knowledge
+                </button>
+            </section>
+        </main>
+        
+        <!-- Quiz Menu Section -->
+        <section id="quiz-menu-section" class="hidden mt-12 text-center">
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-semibold mb-8 text-indigo-600">Choose your quiz type!</h2>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button id="vowels-quiz-btn" class="inline-block bg-indigo-600 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-105">
+                    Vowels Quiz
+                </button>
+                <button id="consonants-quiz-btn" class="inline-block bg-indigo-600 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-105">
+                    Consonants Quiz
+                </button>
+                <button id="compound-quiz-btn" class="inline-block bg-indigo-600 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-105">
+                    Compound Letters Quiz
+                </button>
+            </div>
+            <div class="flex justify-center mt-8">
+                <button id="back-to-learning-from-menu-btn" class="inline-block bg-gray-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-gray-600 transition duration-300 transform hover:scale-105">
+                    Back to learning
+                </button>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz-section" class="hidden mt-12">
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-semibold mb-8 text-indigo-600 text-center">Identify the missing letter!</h2>
+            <div id="quiz-question-container" class="flex justify-center flex-wrap gap-4">
+                <!-- Quiz letters will be generated here -->
+            </div>
+            <div id="quiz-choices-container" class="mt-8 flex justify-center flex-wrap gap-4">
+                <!-- Quiz answer choices will be generated here -->
+            </div>
+            <div class="flex justify-center mt-8 space-x-4">
+                <button id="try-another-quiz-btn" class="inline-block bg-gray-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-gray-600 transition duration-300 transform hover:scale-105">
+                    Try Another Quiz
+                </button>
+                <button id="back-to-learning-btn" class="inline-block bg-gray-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-gray-600 transition duration-300 transform hover:scale-105">
+                    Back to learning
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const vowels = [
+                { letter: 'அ', sound: 'a', base: 'a' },
+                { letter: 'ஆ', sound: 'aa', base: 'aa' },
+                { letter: 'இ', sound: 'i', base: 'i' },
+                { letter: 'ஈ', sound: 'ii', base: 'ii' },
+                { letter: 'உ', sound: 'u', base: 'u' },
+                { letter: 'ஊ', sound: 'uu', base: 'uu' },
+                { letter: 'எ', sound: 'e', base: 'e' },
+                { letter: 'ஏ', sound: 'ee', base: 'ee' },
+                { letter: 'ஐ', sound: 'ai', base: 'ai' },
+                { letter: 'ஒ', sound: 'o', base: 'o' },
+                { letter: 'ஓ', sound: 'oo', base: 'oo' },
+                { letter: 'ஔ', sound: 'au', base: 'au' }
+            ];
+
+            const consonants = [
+                { letter: 'க்', sound: 'ik', base: 'k' },
+                { letter: 'ங்', sound: 'ing', base: 'ng' },
+                { letter: 'ச்', sound: 'ich', base: 'ch' },
+                { letter: 'ஞ்', sound: 'inj', base: 'nj' },
+                { letter: 'ட்', sound: 'it', base: 't' },
+                { letter: 'ண்', sound: 'inn', base: 'nn' },
+                { letter: 'த்', sound: 'ith', base: 'th' },
+                { letter: 'ந்', sound: 'inth', base: 'nth' },
+                { letter: 'ப்', sound: 'ip', base: 'p' },
+                { letter: 'ம்', sound: 'im', base: 'm' },
+                { letter: 'ய்', sound: 'iy', base: 'y' },
+                { letter: 'ர்', sound: 'ir', base: 'r' },
+                { letter: 'ல்', sound: 'il', base: 'l' },
+                { letter: 'வ்', sound: 'iv', base: 'v' },
+                { letter: 'ழ்', sound: 'izh', base: 'zh' },
+                { letter: 'ள்', sound: 'ill', base: 'll' },
+                { letter: 'ற்', sound: 'itr', base: 'itr' },
+                { letter: 'ன்', sound: 'in', base: 'n' }
+            ];
+
+            const compoundLetters = {
+                'k': ['க', 'கா', 'கி', 'கீ', 'கு', 'கூ', 'கெ', 'கே', 'கை', 'கொ', 'கோ', 'கௌ'],
+                'ng': ['ங', 'ஙா', 'ஙி', 'ஙீ', 'ஙு', 'ஙூ', 'ஙெ', 'ஙே', 'ஙை', 'ஙொ', 'ஙோ', 'ஙௌ'],
+                'ch': ['ச', 'சா', 'சி', 'சீ', 'சு', 'சூ', 'செ', 'சே', 'சை', 'சொ', 'சோ', 'சௌ'],
+                'nj': ['ஞ', 'ஞா', 'ஞி', 'ஞீ', 'ஞு', 'ஞூ', 'ஞெ', 'ஞே', 'ஞை', 'ஞொ', 'ஞோ', 'ஞௌ'],
+                't': ['ட', 'டா', 'டி', 'டீ', 'டு', 'டூ', 'டெ', 'டே', 'டை', 'டொ', 'டோ', 'டௌ'],
+                'nn': ['ண', 'ணா', 'ணி', 'ணீ', 'ணு', 'ணூ', 'ணெ', 'ணே', 'ணை', 'ணொ', 'ணோ', 'ணௌ'],
+                'th': ['த', 'தா', 'தி', 'தீ', 'து', 'தூ', 'தெ', 'தே', 'தை', 'தொ', 'தோ', 'தௌ'],
+                'nth': ['ந', 'நா', 'நி', 'நீ', 'நு', 'நூ', 'நெ', 'நே', 'நை', 'நொ', 'நோ', 'நௌ'],
+                'p': ['ப', 'பா', 'பி', 'பீ', 'பு', 'பூ', 'பெ', 'பே', 'பை', 'பொ', 'போ', 'பௌ'],
+                'm': ['ம', 'மா', 'மி', 'மீ', 'மு', 'மூ', 'மெ', 'மே', 'மை', 'மொ', 'மோ', 'மௌ'],
+                'y': ['ய', 'யா', 'யி', 'யீ', 'யு', 'யூ', 'யெ', 'யே', 'யை', 'யொ', 'யோ', 'யௌ'],
+                'r': ['ர', 'ரா', 'ரி', 'ரீ', 'ரு', 'ரூ', 'ரெ', 'ரே', 'ரை', 'ரொ', 'ரோ', 'ரௌ'],
+                'l': ['ல', 'லா', 'லி', 'லீ', 'லு', 'லூ', 'லெ', 'லே', 'லை', 'லொ', 'லோ', 'லௌ'],
+                'v': ['வ', 'வா', 'வி', 'வீ', 'வு', 'வூ', 'வெ', 'வே', 'வை', 'வொ', 'வோ', 'வௌ'],
+                'zh': ['ழ', 'ழா', 'ழி', 'ழீ', 'ழு', 'ழூ', 'ழெ', 'ழே', 'ழை', 'ழொ', 'ழோ', 'ழௌ'],
+                'll': ['ள', 'ளா', 'ளி', 'ளீ', 'ளு', 'ளூ', 'ளெ', 'ளே', 'ளை', 'ளொ', 'ளோ', 'ளௌ'],
+                'itr': ['ற', 'றா', 'றி', 'றீ', 'று', 'றூ', 'றெ', 'றே', 'றை', 'றொ', 'றோ', 'றௌ'],
+                'n': ['ன', 'னா', 'னி', 'னீ', 'னு', 'னூ', 'னெ', 'னே', 'னை', 'னொ', 'னோ', 'னௌ']
+            };
+
+            const vowelGrid = document.getElementById('vowel-grid');
+            const consonantGrid = document.getElementById('consonant-grid');
+            const compoundVowelSelector = document.getElementById('compound-vowel-selector');
+            const compoundConsonantSelector = document.getElementById('compound-consonant-selector');
+            const compoundAnswerGrid = document.getElementById('compound-answer-grid');
+            const pronunciationSection = document.getElementById('pronunciation-section');
+            const tamilDisplay = document.getElementById('tamil-display');
+            const pronunciationDisplay = document.getElementById('pronunciation-display');
+            
+            const mainContent = document.getElementById('main-content');
+            const quizMenuSection = document.getElementById('quiz-menu-section');
+            const quizSection = document.getElementById('quiz-section');
+            const quizQuestionContainer = document.getElementById('quiz-question-container');
+            const quizChoicesContainer = document.getElementById('quiz-choices-container');
+
+            let selectedConsonant = null;
+            let selectedVowel = null;
+            let currentCorrectAnswer = null;
+            
+            // A helper function to create a single card element
+            function createCard(data) {
+                const card = document.createElement('div');
+                card.classList.add('letter-card', 'p-4', 'flex', 'flex-col', 'justify-center', 'items-center', 'select-none', 'animate-fadeIn');
+                card.innerHTML = `<div class="tamil-letter text-4xl sm:text-5xl md:text-6xl">${data.letter}</div>`;
+                card.addEventListener('click', () => {
+                    tamilDisplay.textContent = data.letter;
+                    pronunciationDisplay.textContent = data.sound.toUpperCase();
+                    pronunciationSection.classList.remove('hidden');
+                    pronunciationSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+                return card;
+            }
+
+            // A helper function to create the selector cards for compound letters
+            function createSelectorCard(data, type) {
+                const selectorCard = document.createElement('div');
+                selectorCard.classList.add('selector-card', 'p-3', 'flex', 'flex-col', 'items-center', 'justify-center', 'select-none');
+                selectorCard.innerHTML = `
+                    <div class="tamil-letter text-2xl sm:text-3xl md:text-4xl">${data.letter}</div>
+                    <div class="text-xs sm:text-sm font-medium">${data.sound.toUpperCase()}</div>
+                `;
+                selectorCard.addEventListener('click', () => {
+                    const selectorContainer = type === 'consonant' ? compoundConsonantSelector : compoundVowelSelector;
+                    document.querySelectorAll(`#${selectorContainer.id} .selector-card`).forEach(card => card.classList.remove('selected'));
+                    selectorCard.classList.add('selected');
+                    if (type === 'consonant') {
+                        selectedConsonant = data;
+                    } else {
+                        selectedVowel = data;
+                    }
+                    updateCompoundLetterResult();
+                });
+                return selectorCard;
+            }
+
+            // Function to update the compound letter display
+            function updateCompoundLetterResult() {
+                compoundAnswerGrid.innerHTML = '';
+                if (selectedConsonant && selectedVowel) {
+                    const vowelIndex = vowels.findIndex(v => v.base === selectedVowel.base);
+                    const compoundLetterArray = compoundLetters[selectedConsonant.base];
+                    if (compoundLetterArray && compoundLetterArray[vowelIndex] !== undefined) {
+                        const compoundLetter = compoundLetterArray[vowelIndex];
+                        const sound = selectedConsonant.base + selectedVowel.base;
+                        const consonantCard = createCard({ letter: selectedConsonant.letter, sound: selectedConsonant.sound });
+                        const vowelCard = createCard({ letter: selectedVowel.letter, sound: selectedVowel.sound });
+                        const compoundCard = createCard({ letter: compoundLetter, sound: sound });
+                        compoundCard.classList.add('p-6', 'max-w-[150px]');
+                        const plusSign = document.createElement('div');
+                        plusSign.className = 'symbol-card mx-2';
+                        plusSign.textContent = '+';
+                        const equalSign = document.createElement('div');
+                        equalSign.className = 'symbol-card mx-2';
+                        equalSign.textContent = '=';
+                        compoundAnswerGrid.appendChild(consonantCard);
+                        compoundAnswerGrid.appendChild(plusSign);
+                        compoundAnswerGrid.appendChild(vowelCard);
+                        compoundAnswerGrid.appendChild(equalSign);
+                        compoundAnswerGrid.appendChild(compoundCard);
+                    } else {
+                        console.error('Error generating compound letter.');
+                    }
+                }
+            }
+
+            // --- Quiz Logic ---
+            function generateQuizQuestion(quizType) {
+                quizQuestionContainer.innerHTML = '';
+                quizChoicesContainer.innerHTML = '';
+                let quizLetters = [];
+                let missingLetter = '';
+                let choiceLetters = [];
+
+                switch (quizType) {
+                    case 'vowels':
+                        const vowelStartIndex = Math.floor(Math.random() * (vowels.length - 4));
+                        quizLetters = vowels.slice(vowelStartIndex, vowelStartIndex + 5).map(v => v.letter);
+                        const hiddenVowelIndex = Math.floor(Math.random() * 5);
+                        missingLetter = quizLetters[hiddenVowelIndex];
+                        currentCorrectAnswer = missingLetter;
+
+                        // Generate unique wrong answers
+                        const wrongVowels = vowels.filter(v => v.letter !== missingLetter);
+                        while(choiceLetters.length < 3) {
+                            const randomVowel = wrongVowels[Math.floor(Math.random() * wrongVowels.length)];
+                            if (!choiceLetters.includes(randomVowel.letter)) {
+                                choiceLetters.push(randomVowel.letter);
+                            }
+                        }
+                        
+                        // Add correct answer and shuffle
+                        choiceLetters.push(missingLetter);
+                        choiceLetters.sort(() => 0.5 - Math.random());
+                        
+                        displayQuiz(quizLetters, hiddenVowelIndex, choiceLetters);
+                        break;
+                    case 'consonants':
+                        const consonantStartIndex = Math.floor(Math.random() * (consonants.length - 4));
+                        quizLetters = consonants.slice(consonantStartIndex, consonantStartIndex + 5).map(c => c.letter);
+                        const hiddenConsonantIndex = Math.floor(Math.random() * 5);
+                        missingLetter = quizLetters[hiddenConsonantIndex];
+                        currentCorrectAnswer = missingLetter;
+
+                        // Generate unique wrong answers
+                        const wrongConsonants = consonants.filter(c => c.letter !== missingLetter);
+                        while(choiceLetters.length < 3) {
+                            const randomConsonant = wrongConsonants[Math.floor(Math.random() * wrongConsonants.length)];
+                            if (!choiceLetters.includes(randomConsonant.letter)) {
+                                choiceLetters.push(randomConsonant.letter);
+                            }
+                        }
+
+                        // Add correct answer and shuffle
+                        choiceLetters.push(missingLetter);
+                        choiceLetters.sort(() => 0.5 - Math.random());
+
+                        displayQuiz(quizLetters, hiddenConsonantIndex, choiceLetters);
+                        break;
+                    case 'compound':
+                        const randomConsonant = consonants[Math.floor(Math.random() * consonants.length)];
+                        const compoundSet = compoundLetters[randomConsonant.base];
+                        const compoundStartIndex = Math.floor(Math.random() * (compoundSet.length - 4));
+                        quizLetters = compoundSet.slice(compoundStartIndex, compoundStartIndex + 5);
+                        const hiddenCompoundIndex = Math.floor(Math.random() * 5);
+                        missingLetter = quizLetters[hiddenCompoundIndex];
+                        currentCorrectAnswer = missingLetter;
+
+                        // Generate unique wrong answers from other compound sets
+                        const allCompoundLetters = Object.values(compoundLetters).flat();
+                        const wrongCompounds = allCompoundLetters.filter(l => l !== missingLetter && !quizLetters.includes(l));
+                        while(choiceLetters.length < 3) {
+                            const randomCompound = wrongCompounds[Math.floor(Math.random() * wrongCompounds.length)];
+                            if (!choiceLetters.includes(randomCompound)) {
+                                choiceLetters.push(randomCompound);
+                            }
+                        }
+
+                        // Add correct answer and shuffle
+                        choiceLetters.push(missingLetter);
+                        choiceLetters.sort(() => 0.5 - Math.random());
+
+                        displayQuiz(quizLetters, hiddenCompoundIndex, choiceLetters);
+                        break;
+                }
+            }
+            
+            function displayQuiz(quizLetters, hiddenIndex, choiceLetters) {
+                quizLetters.forEach((letter, index) => {
+                    const card = document.createElement('div');
+                    card.classList.add('letter-card', 'p-4', 'flex', 'flex-col', 'justify-center', 'items-center', 'select-none', 'animate-fadeIn', 'w-24', 'h-24');
+                    card.style.position = 'relative';
+                    const numberSpan = document.createElement('span');
+                    numberSpan.textContent = index + 1;
+                    numberSpan.classList.add('absolute', 'top-2', 'left-2', 'text-sm', 'font-bold', 'text-gray-400');
+                    card.appendChild(numberSpan);
+                    if (index === hiddenIndex) {
+                        card.classList.add('bg-indigo-200', 'text-indigo-800');
+                        card.innerHTML += `<div class="tamil-letter text-4xl sm:text-5xl md:text-6xl">?</div>`;
+                    } else {
+                        card.innerHTML += `<div class="tamil-letter text-4xl sm:text-5xl md:text-6xl">${letter}</div>`;
+                    }
+                    quizQuestionContainer.appendChild(card);
+                });
+
+                choiceLetters.forEach(letter => {
+                    const button = document.createElement('button');
+                    button.classList.add('bg-indigo-600', 'text-white', 'font-bold', 'py-3', 'px-8', 'rounded-full', 'shadow-lg', 'hover:bg-indigo-700', 'transition', 'duration-300', 'transform', 'hover:scale-105', 'text-2xl', 'tamil-letter');
+                    button.textContent = letter;
+                    button.dataset.letter = letter;
+                    button.addEventListener('click', handleChoiceClick);
+                    quizChoicesContainer.appendChild(button);
+                });
+            }
+
+            function handleChoiceClick(event) {
+                const selectedButton = event.target;
+                const selectedLetter = selectedButton.dataset.letter;
+
+                // Disable all choice buttons after one is clicked
+                document.querySelectorAll('#quiz-choices-container button').forEach(btn => {
+                    btn.disabled = true;
+                });
+
+                if (selectedLetter === currentCorrectAnswer) {
+                    selectedButton.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                    selectedButton.classList.add('bg-green-500');
+                } else {
+                    selectedButton.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                    selectedButton.classList.add('bg-red-500');
+
+                    // Find and highlight the correct answer
+                    const correctButton = document.querySelector(`[data-letter="${currentCorrectAnswer}"]`);
+                    if (correctButton) {
+                        correctButton.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                        correctButton.classList.add('bg-green-500');
+                    }
+                }
+            }
+
+            function showQuizMenu() {
+                mainContent.classList.add('hidden');
+                quizSection.classList.add('hidden');
+                quizMenuSection.classList.remove('hidden');
+            }
+
+            function startQuiz(quizType) {
+                quizMenuSection.classList.add('hidden');
+                quizSection.classList.remove('hidden');
+                generateQuizQuestion(quizType);
+            }
+
+            function showLearningSection() {
+                mainContent.classList.remove('hidden');
+                quizSection.classList.add('hidden');
+                quizMenuSection.classList.add('hidden');
+            }
+
+            // --- Event Listeners ---
+            document.getElementById('check-knowledge-btn').addEventListener('click', showQuizMenu);
+            document.getElementById('vowels-quiz-btn').addEventListener('click', () => startQuiz('vowels'));
+            document.getElementById('consonants-quiz-btn').addEventListener('click', () => startQuiz('consonants'));
+            document.getElementById('compound-quiz-btn').addEventListener('click', () => startQuiz('compound'));
+            document.getElementById('back-to-learning-btn').addEventListener('click', showLearningSection);
+            document.getElementById('back-to-learning-from-menu-btn').addEventListener('click', showLearningSection);
+            document.getElementById('try-another-quiz-btn').addEventListener('click', showQuizMenu);
+
+            // Populate the main learning sections
+            vowels.forEach(vowel => vowelGrid.appendChild(createCard(vowel)));
+            consonants.forEach(consonant => consonantGrid.appendChild(createCard(consonant)));
+            consonants.forEach(consonant => compoundConsonantSelector.appendChild(createSelectorCard(consonant, 'consonant')));
+            vowels.forEach(vowel => compoundVowelSelector.appendChild(createSelectorCard(vowel, 'vowel')));
+            const firstConsonant = compoundConsonantSelector.querySelector('.selector-card');
+            const firstVowel = compoundVowelSelector.querySelector('.selector-card');
+            if (firstConsonant) firstConsonant.click();
+            if (firstVowel) firstVowel.click();
+        });
+    </script>
+</body>
+</html>
